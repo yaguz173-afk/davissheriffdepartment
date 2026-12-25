@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giriş | Davis Sheriff's Department</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            color: #f4f6f8;
+            font-family: Arial, sans-serif;
+            background: radial-gradient(ellipse at 50% 0%, #24354a 0%, transparent 55%), #0d1117;
+        }
+        .card {
+            width: min(100%, 410px);
+            padding: 28px;
+            border: 1px solid #303b48;
+            border-radius: 16px;
+            background: #171e27;
+            box-shadow: 0 24px 70px #0008;
+        }
+        .dashboard {
+            width: min(calc(100% - 240px), 900px);
+            position: relative;
+            left: -100px;
+        }
+        .hidden { display: none !important; }
+        .badge {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            display: grid;
+            place-items: center;
+            border: 2px solid #d6ad61;
+            border-radius: 18px 18px 24px 24px;
+            color: #f0c875;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        h1, h2 { margin: 0; text-align: center; }
+        h1 { font-size: 23px; }
+        h2 { font-size: 20px; }
+        .subtitle {
+            margin: 9px 0 24px;
+            color: #aab5c2;
+            text-align: center;
+        }
+        .demo-label {
+            margin-bottom: 24px;
+            padding: 9px;
+            border: 1px solid #66532f;
+            border-radius: 8px;
+            color: #f0c875;
+            background: #302719;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            color: #d7dee7;
+            font-size: 13px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 12px 13px;
+            border: 1px solid #3a4654;
+            border-radius: 8px;
+            outline: none;
+            color: #f4f6f8;
+            background: #101827;
+            font-size: 14px;
+        }
+        textarea { min-height: 90px; resize: vertical; }
+        input:focus, textarea:focus {
+            border-color: #d6ad61;
+            box-shadow: 0 0 0 3px #d6ad6126;
+        }
+        button {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px;
+            border: 0;
+            border-radius: 8px;
+            color: #17140e;
+            background: #d6ad61;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        button:hover { background: #e6c477; }
+        .secondary {
+            border: 1px solid #3a4654;
+            color: #d7dee7;
+            background: transparent;
+        }
+        .secondary:hover { background: #252f3b; }
+        .danger {
+            margin-top: 12px;
+            border: 1px solid #7f3434;
+            color: #ffd1d1;
+            background: #3a2024;
+        }
+        .danger:hover { background: #51282d; }
+        .notice {
+            min-height: 20px;
+            margin: 14px 0 0;
+            color: #f0c875;
+            text-align: center;
+            font-size: 13px;
+        }
+        .footer {
+            margin: 22px 0 0;
+            color: #8491a0;
+            text-align: center;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 190px;
+            align-items: start;
+            gap: 20px;
+        }
+        .content-area { min-width: 0; }
+        .side-menu {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 5;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 180px;
+            padding: 12px;
+            border: 1px solid #303b48;
+            border-radius: 12px;
+            background: #10161e;
+            box-shadow: 0 16px 40px #0008;
+        }
+        .side-menu button { margin: 0; min-height: 48px; }
+        .side-menu .logout { margin-top: 8px; }
+        .panel {
+            margin-top: 18px;
+            padding: 18px;
+            border: 1px solid #303b48;
+            border-radius: 12px;
+            background: #10161e;
+        }
+        .list {
+            display: grid;
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .list-item {
+            padding: 12px;
+            border: 1px solid #303b48;
+            border-radius: 8px;
+            color: #d7dee7;
+            background: #171e27;
+        }
+        .attendance-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+        .attendance-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: start;
+            gap: 16px;
+        }
+        .attendance-layout > div {
+            grid-column: 1;
+            grid-row: 1;
+        }
+        .attendance-summary {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 5;
+            width: min(270px, calc(100vw - 40px));
+            padding: 14px;
+            border: 1px solid #303b48;
+            border-radius: 10px;
+            background: #10161e;
+        }
+        .attendance-summary h3 {
+            margin: 0;
+            color: #d7dee7;
+            font-size: 15px;
+        }
+        .attendance-total {
+            display: block;
+            margin-top: 4px;
+            color: #f0c875;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+        }
+        .admin-tools {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .personnel-username {
+            display: block;
+            font-size: 15px;
+        }
+        .personnel-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .personnel-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .personnel-actions .danger {
+            width: auto;
+            margin: 0;
+            padding: 8px 10px;
+            font-size: 12px;
+        }
+        .rank-control {
+            position: relative;
+            flex: 0 0 auto;
+        }
+        .rank-control summary {
+            display: grid;
+            width: 36px;
+            height: 36px;
+            place-items: center;
+            border: 1px solid #66532f;
+            border-radius: 8px;
+            color: #f0c875;
+            background: #302719;
+            cursor: pointer;
+            list-style: none;
+        }
+        .rank-control summary::-webkit-details-marker { display: none; }
+        .rank-options {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            z-index: 8;
+            display: grid;
+            gap: 4px;
+            width: 210px;
+            max-height: 270px;
+            overflow-y: auto;
+            padding: 8px;
+            border: 1px solid #3a4654;
+            border-radius: 10px;
+            background: #10161e;
+            box-shadow: 0 14px 36px #000b;
+        }
+        .rank-options button {
+            margin: 0;
+            padding: 8px 10px;
+            color: #d7dee7;
+            background: #171e27;
+            text-align: left;
+            font-size: 12px;
+        }
+        .personnel-rank {
+            display: block;
+            margin-top: 3px;
+            color: #aab5c2;
+            font-size: 11px;
+        }
+        @media (max-width: 560px) {
+            .dashboard {
+                width: min(100%, 760px);
+                left: auto;
+            }
+            .dashboard-layout { grid-template-columns: 1fr; }
+            .side-menu {
+                position: static;
+                top: auto;
+                right: auto;
+                width: auto;
+                grid-row: 1;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+            .side-menu .logout { margin-top: 0; }
+            .attendance-layout { grid-template-columns: 1fr; }
+            .attendance-layout > div {
+                grid-column: 1;
+                grid-row: 2;
+            }
+            .attendance-summary {
+                position: static;
+                top: auto;
+                left: auto;
+                z-index: auto;
+                width: auto;
+                grid-column: 1;
+                grid-row: 1;
+            }
+            .admin-tools { grid-template-columns: 1fr; }
+            .topbar { align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <main id="auth-card" class="card">
+        <div class="badge" aria-hidden="true">D</div>
+        <h1>Davis Sheriff's Department</h1>
+        <p class="subtitle">Personel portalına giriş</p>
+        <div class="demo-label">Rolplay • Demo Sistemi</div>
+
+        <section id="login-section">
+            <form id="login-form">
+                <label for="username">Kullanıcı Adı</label>
+                <input id="username" name="username" type="text" placeholder="Kullanıcı adınızı girin" autocomplete="username" required>
+                <label for="password">Şifre</label>
+                <input id="password" name="password" type="password" placeholder="Şifrenizi girin" autocomplete="current-password" required>
+                <button type="submit">Giriş Yap</button>
+                <button id="show-register" type="button" class="secondary">Kayıt Ol</button>
+                <p id="login-notice" class="notice" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+
+        <section id="register-section" class="hidden">
+            <h2>Personel Kaydı</h2>
+            <form id="register-form">
+                <label for="register-username">Kullanıcı Adı</label>
+                <input id="register-username" type="text" autocomplete="username" required>
+                <label for="register-password">Şifre</label>
+                <input id="register-password" type="password" autocomplete="new-password" required minlength="4">
+                <button type="submit">Kaydı Tamamla</button>
+                <button id="show-login" type="button" class="secondary">Girişe Dön</button>
+                <p id="register-notice" class="notice" role="status" aria-live="polite"></p>
+            </form>
+        </section>
+        <p class="footer">Mesaide yapılan işlemlerin kayıtlarını tutmak için kullanılır.</p>
+    </main>
+
+    <main id="dashboard" class="card dashboard hidden">
+        <div class="topbar">
+            <div>
+                <h2>Personel Paneli</h2>
+                <p id="welcome" class="subtitle"></p>
+            </div>
+        </div>
+        <div class="dashboard-layout">
+            <div class="content-area">
+
+                <section id="log-panel" class="panel hidden">
+                    <h2>Log Kanalı</h2>
+                    <form id="log-form">
+                        <label for="log-text">Yeni kayıt</label>
+                        <textarea id="log-text" placeholder="Mesaide yapılan işlemi yazın" required></textarea>
+                        <button type="submit">Kaydı Ekleyin</button>
+                    </form>
+                    <div id="log-list" class="list"></div>
+                </section>
+
+                <section id="attendance-panel" class="panel hidden">
+                    <h2>Mesai Takibi</h2>
+                    <div class="attendance-layout">
+                        <div>
+                            <button id="toggle-shift" type="button">Mesaiye Başla</button>
+                            <div id="attendance-list" class="list"></div>
+                        </div>
+                        <aside id="attendance-summary" class="attendance-summary hidden">
+                            <h3>Personel toplam mesaisi</h3>
+                            <button id="clear-shifts" type="button" class="danger">Mesai kayıtlarını temizle</button>
+                            <p id="shift-notice" class="notice" role="status" aria-live="polite"></p>
+                            <div id="attendance-summary-list" class="list"></div>
+                        </aside>
+                    </div>
+                </section>
+
+                <section id="personnel-panel" class="panel hidden">
+                    <h2>Personeller</h2>
+                    <div id="personnel-list" class="list"></div>
+                    <p id="personnel-notice" class="notice" role="status" aria-live="polite"></p>
+                </section>
+
+                <section id="admin-panel" class="panel hidden">
+                    <h2>Yönetici Araçları</h2>
+                    <form id="add-member-form">
+                        <label for="member-username">Kullanıcı Adı</label>
+                        <input id="member-username" type="text" required>
+                        <label for="member-rank">Rütbe</label>
+                        <input id="member-rank" type="text" value="Personel" required>
+                        <label for="member-password">Şifre</label>
+                        <input id="member-password" type="password" minlength="4" required>
+                        <button type="submit">Üye Ekle</button>
+                        <p class="footer">Üye, yönetici tarafından silinene kadar bu kullanıcı adı ve şifreyle giriş yapabilir.</p>
+                        <p id="admin-notice" class="notice" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+            </div>
+            <nav class="side-menu" aria-label="Personel menüsü">
+                <button id="open-log" type="button">Log Kanalı</button>
+                <button id="open-personnel" type="button">Personeller</button>
+                <button id="open-attendance" type="button">Mesai</button>
+                <button id="open-admin" type="button" class="hidden">Yönetici Araçları</button>
+                <button id="logout" type="button" class="secondary logout">Çıkış Yap</button>
+            </nav>
+        </div>
+    </main>
+
+    <script>
+        const authCard = document.getElementById("auth-card");
+        const dashboard = document.getElementById("dashboard");
+        const loginSection = document.getElementById("login-section");
+        const registerSection = document.getElementById("register-section");
+        const DSD_RANKS = [
+            "Personel", "Cadet", "Deputy Trainee", "Deputy Sheriff I", "Deputy Sheriff II",
+            "Deputy Sheriff III", "Senior Deputy", "Master Deputy", "Corporal", "Sergeant I",
+            "Sergeant II", "Sergeant III", "Lieutenant I", "Lieutenant II", "Captain",
+            "Commander", "Chief Deputy", "Assistant Sheriff", "Undersheriff", "Sheriff", "Chef"
+        ];
+
+        function getUsers() {
+            return JSON.parse(localStorage.getItem("dsdUsers") || "[]");
+        }
+        function saveUsers(users) {
+            localStorage.setItem("dsdUsers", JSON.stringify(users));
+        }
+        function getLogs() {
+            const logs = JSON.parse(localStorage.getItem("dsdLogs") || "[]");
+            const users = getUsers();
+            let changed = false;
+            const normalizedLogs = logs.map(function(log) {
+                const author = log.username || (users.find(function(user) {
+                    return (user.username || "").toLowerCase() === (log.author || "").toLowerCase() ||
+                        (user.name || "").toLowerCase() === (log.author || "").toLowerCase();
+                }) || {}).username || "Bilinmeyen kullanıcı";
+                if (author !== log.author) changed = true;
+                return Object.assign({}, log, { author: author });
+            });
+            if (changed) saveLogs(normalizedLogs);
+            return normalizedLogs;
+        }
+        function saveLogs(logs) {
+            localStorage.setItem("dsdLogs", JSON.stringify(logs));
+        }
+        function getShifts() {
+            return JSON.parse(localStorage.getItem("dsdShifts") || "[]");
+        }
+        function saveShifts(shifts) {
+            localStorage.setItem("dsdShifts", JSON.stringify(shifts));
+        }
+        function currentUser() {
+            return JSON.parse(localStorage.getItem("dsdCurrentUser") || "null");
+        }
+        function isAdministrator(user) {
+            if (!user) return false;
+            const account = getUsers().find(function(item) {
+                return item.username.toLowerCase() === user.username.toLowerCase();
+            });
+            if (!account) return false;
+            return (account.rank || "").trim().toLowerCase() === "chef" ||
+                account.username.trim().toLowerCase() === "reacher scott";
+        }
+        function formatDuration(milliseconds) {
+            const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return hours + " saat " + minutes + " dakika " + seconds + " saniye";
+        }
+
+        document.getElementById("show-register").addEventListener("click", function() {
+            loginSection.classList.add("hidden");
+            registerSection.classList.remove("hidden");
+        });
+        document.getElementById("show-login").addEventListener("click", function() {
+            registerSection.classList.add("hidden");
+            loginSection.classList.remove("hidden");
+        });
+
+        document.getElementById("register-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const username = document.getElementById("register-username").value.trim();
+            const password = document.getElementById("register-password").value;
+            const users = getUsers();
+            if (users.some(function(user) { return user.username.toLowerCase() === username.toLowerCase(); })) {
+                document.getElementById("register-notice").textContent = "Bu kullanıcı adı zaten kayıtlı.";
+                return;
+            }
+            users.push({ username: username, rank: "Personel", password: password });
+            saveUsers(users);
+            document.getElementById("register-notice").textContent = "Kayıt tamamlandı. Giriş yapabilirsiniz.";
+            event.target.reset();
+            setTimeout(function() {
+                registerSection.classList.add("hidden");
+                loginSection.classList.remove("hidden");
+            }, 800);
+        });
+
+        document.getElementById("login-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const username = document.getElementById("username").value.trim();
+            const password = document.getElementById("password").value;
+            const user = getUsers().find(function(item) {
+                return item.username.toLowerCase() === username.toLowerCase() && item.password === password;
+            });
+            if (!user) {
+                document.getElementById("login-notice").textContent = "Kullanıcı adı veya şifre hatalı.";
+                return;
+            }
+            localStorage.setItem("dsdCurrentUser", JSON.stringify(user));
+            openDashboard();
+        });
+
+        function openDashboard() {
+            const user = JSON.parse(localStorage.getItem("dsdCurrentUser") || "null");
+            if (!user) return;
+            authCard.classList.add("hidden");
+            dashboard.classList.remove("hidden");
+            document.getElementById("welcome").textContent = "Hoş geldiniz, " + user.username;
+            document.getElementById("open-admin").classList.toggle("hidden", !isAdministrator(user));
+            document.getElementById("admin-panel").classList.add("hidden");
+            updateShiftButton();
+        }
+
+        document.getElementById("logout").addEventListener("click", function() {
+            localStorage.removeItem("dsdCurrentUser");
+            dashboard.classList.add("hidden");
+            authCard.classList.remove("hidden");
+            document.getElementById("login-form").reset();
+        });
+
+        document.getElementById("open-log").addEventListener("click", function() {
+            hidePanels();
+            document.getElementById("personnel-panel").classList.add("hidden");
+            document.getElementById("log-panel").classList.remove("hidden");
+            renderLogs();
+        });
+        document.getElementById("open-personnel").addEventListener("click", function() {
+            hidePanels();
+            document.getElementById("personnel-panel").classList.remove("hidden");
+            renderPersonnel();
+        });
+        document.getElementById("open-attendance").addEventListener("click", function() {
+            hidePanels();
+            document.getElementById("attendance-panel").classList.remove("hidden");
+            updateShiftButton();
+            renderAttendance();
+        });
+        document.getElementById("open-admin").addEventListener("click", function() {
+            const user = currentUser();
+            if (!isAdministrator(user)) return;
+            hidePanels();
+            document.getElementById("admin-panel").classList.remove("hidden");
+        });
+
+        function hidePanels() {
+            ["log-panel", "personnel-panel", "attendance-panel", "admin-panel"].forEach(function(id) {
+                document.getElementById(id).classList.add("hidden");
+            });
+        }
+
+        document.getElementById("log-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            const text = document.getElementById("log-text").value.trim();
+            const user = JSON.parse(localStorage.getItem("dsdCurrentUser") || "null");
+            if (!text || !user) return;
+            const logs = getLogs();
+            logs.unshift({
+                text: text,
+                author: user.username,
+                date: new Date().toLocaleString("tr-TR")
+            });
+            saveLogs(logs);
+            event.target.reset();
+            renderLogs();
+        });
+
+        function renderLogs() {
+            const list = document.getElementById("log-list");
+            const logs = getLogs();
+            const canManage = isAdministrator(currentUser());
+            list.innerHTML = logs.length ? logs.map(function(log) {
+                return '<div class="list-item"><strong>' + escapeHtml(log.author) + '</strong><br>' +
+                    escapeHtml(log.text) + '<br><small>' + escapeHtml(log.date) + '</small>' +
+                    (canManage ? '<button type="button" class="secondary delete-log" data-log-index="' + logs.indexOf(log) + '">Logu Sil</button>' : '') +
+                    '</div>';
+            }).join("") : '<div class="list-item">Henüz kayıt bulunmuyor.</div>';
+        }
+
+        document.getElementById("log-list").addEventListener("click", function(event) {
+            const button = event.target.closest(".delete-log");
+            if (!button || !isAdministrator(currentUser())) return;
+            const logs = getLogs();
+            logs.splice(Number(button.dataset.logIndex), 1);
+            saveLogs(logs);
+            renderLogs();
+        });
+
+        document.getElementById("add-member-form").addEventListener("submit", function(event) {
+            event.preventDefault();
+            if (!isAdministrator(currentUser())) return;
+            const username = document.getElementById("member-username").value.trim();
+            const rank = document.getElementById("member-rank").value.trim();
+            const password = document.getElementById("member-password").value;
+            const users = getUsers();
+            if (users.some(function(user) { return user.username.toLowerCase() === username.toLowerCase(); })) {
+                document.getElementById("admin-notice").textContent = "Bu kullanıcı adı zaten kayıtlı.";
+                return;
+            }
+            users.push({ username: username, rank: rank || "Personel", password: password });
+            saveUsers(users);
+            document.getElementById("admin-notice").textContent = "Üye eklendi.";
+            event.target.reset();
+            document.getElementById("member-rank").value = "Personel";
+        });
+
+        document.getElementById("toggle-shift").addEventListener("click", function() {
+            const user = currentUser();
+            if (!user) return;
+            const shifts = getShifts();
+            const activeShift = shifts.find(function(shift) {
+                return shift.username.toLowerCase() === user.username.toLowerCase() && !shift.endedAt;
+            });
+            if (activeShift) {
+                activeShift.endedAt = Date.now();
+            } else {
+                shifts.unshift({
+                    username: user.username,
+                    startedAt: Date.now(),
+                    endedAt: null
+                });
+            }
+            saveShifts(shifts);
+            updateShiftButton();
+            renderAttendance();
+        });
+
+        document.getElementById("clear-shifts").addEventListener("click", function() {
+            if (!isAdministrator(currentUser())) return;
+            if (!window.confirm("Tüm mesai giriş-çıkış kayıtlarını temizlemek istiyor musunuz?")) return;
+            saveShifts([]);
+            updateShiftButton();
+            renderAttendance();
+            document.getElementById("shift-notice").textContent = "Mesai kayıtları temizlendi.";
+        });
+
+        function updateShiftButton() {
+            const user = currentUser();
+            if (!user) return;
+            const isOnDuty = getShifts().some(function(shift) {
+                return shift.username.toLowerCase() === user.username.toLowerCase() && !shift.endedAt;
+            });
+            document.getElementById("toggle-shift").textContent = isOnDuty ? "Mesaiyi Bitir" : "Mesaiye Başla";
+        }
+
+        function renderAttendance() {
+            const list = document.getElementById("attendance-list");
+            const shifts = getShifts();
+            const canSeeDurations = isAdministrator(currentUser());
+            const summary = document.getElementById("attendance-summary");
+            summary.classList.toggle("hidden", !canSeeDurations);
+            list.innerHTML = shifts.length ? shifts.map(function(shift) {
+                const active = !shift.endedAt;
+                const status = active ? "Mesai devam ediyor" : "Mesai bitti: " + new Date(shift.endedAt).toLocaleString("tr-TR");
+                return '<div class="list-item attendance-row"><span><strong>' +
+                    escapeHtml(shift.username) + '</strong><br><small>' + status +
+                    ' · Başlangıç: ' + new Date(shift.startedAt).toLocaleString("tr-TR") +
+                    '</small></span></div>';
+            }).join("") : '<div class="list-item">Henüz mesai kaydı bulunmuyor.</div>';
+
+            if (canSeeDurations) {
+                const now = Date.now();
+                const totals = new Map();
+                shifts.forEach(function(shift) {
+                    const key = shift.username.toLowerCase();
+                    const duration = (shift.endedAt || now) - shift.startedAt;
+                    totals.set(key, (totals.get(key) || 0) + duration);
+                });
+                const users = getUsers();
+                document.getElementById("attendance-summary-list").innerHTML = users.length
+                    ? users.map(function(user) {
+                        const duration = totals.get(user.username.toLowerCase()) || 0;
+                        return '<div class="list-item"><strong>' + escapeHtml(user.username) +
+                            '</strong><small class="attendance-total">' + formatDuration(duration) +
+                            '</small></div>';
+                    }).join("")
+                    : '<div class="list-item">Henüz personel bulunmuyor.</div>';
+            }
+        }
+
+        function renderPersonnel() {
+            const list = document.getElementById("personnel-list");
+            const users = getUsers();
+            const canManage = isAdministrator(currentUser());
+            const loggedInUser = currentUser();
+            list.innerHTML = users.length ? users.map(function(user, index) {
+                const normalizedUsername = (user.username || "").trim().toLowerCase();
+                const rank = normalizedUsername === "reacher scott"
+                    ? "Chef"
+                    : (user.rank || "Personel");
+                const canEditRank = canManage && normalizedUsername !== "reacher scott" &&
+                    normalizedUsername !== (loggedInUser.username || "").trim().toLowerCase();
+                const rankOptions = canEditRank
+                    ? '<details class="rank-control"><summary aria-label="Rütbeyi değiştir" title="Rütbeyi değiştir">▾</summary>' +
+                        '<div class="rank-options">' + DSD_RANKS.map(function(option, rankIndex) {
+                            return '<button type="button" class="rank-option" data-user-index="' + index +
+                                '" data-rank-index="' + rankIndex + '">' + escapeHtml(option) + '</button>';
+                        }).join("") + '</div></details>'
+                    : "";
+                const deleteButton = canManage && normalizedUsername !== (loggedInUser.username || "").trim().toLowerCase()
+                    ? '<button type="button" class="danger delete-personnel" data-user-index="' + index + '">Personeli Sil</button>'
+                    : "";
+                return '<div class="list-item personnel-row"><div>' +
+                    '<strong class="personnel-username">' + escapeHtml(user.username) + '</strong>' +
+                    '<small class="personnel-rank">' + escapeHtml(rank) + '</small></div>' +
+                    '<div class="personnel-actions">' + rankOptions + deleteButton + '</div></div>';
+            }).join("") : '<div class="list-item">Henüz personel kaydı bulunmuyor.</div>';
+        }
+
+        document.getElementById("personnel-list").addEventListener("click", function(event) {
+            const rankButton = event.target.closest(".rank-option");
+            const deleteButton = event.target.closest(".delete-personnel");
+            if (!rankButton && !deleteButton) return;
+            const users = getUsers();
+            const actionButton = rankButton || deleteButton;
+            const userIndex = Number(actionButton.dataset.userIndex);
+            const targetUser = users[userIndex];
+            const loggedInUser = currentUser();
+            if (rankButton) {
+                if (!isAdministrator(loggedInUser)) return;
+                const rankIndex = Number(rankButton.dataset.rankIndex);
+                if (!targetUser || targetUser.username.toLowerCase() === loggedInUser.username.toLowerCase() ||
+                    !DSD_RANKS[rankIndex]) return;
+                targetUser.rank = DSD_RANKS[rankIndex];
+                saveUsers(users);
+                document.getElementById("personnel-notice").textContent =
+                    targetUser.username + " kullanıcısının rütbesi " + targetUser.rank + " olarak güncellendi.";
+                renderPersonnel();
+                return;
+            }
+
+            if (!deleteButton || !isAdministrator(loggedInUser)) return;
+            const deleteIndex = Number(deleteButton.dataset.userIndex);
+            const userToDelete = users[deleteIndex];
+            if (!userToDelete || userToDelete.username.toLowerCase() === loggedInUser.username.toLowerCase()) {
+                document.getElementById("personnel-notice").textContent = "Kendi hesabınızı silemezsiniz.";
+                return;
+            }
+            if (!window.confirm(userToDelete.username + " adlı personeli silmek istiyor musunuz?")) return;
+
+            users.splice(deleteIndex, 1);
+            saveUsers(users);
+            const shifts = getShifts();
+            const now = Date.now();
+            shifts.forEach(function(shift) {
+                if (shift.username.toLowerCase() === userToDelete.username.toLowerCase() && !shift.endedAt) {
+                    shift.endedAt = now;
+                }
+            });
+            saveShifts(shifts);
+            document.getElementById("personnel-notice").textContent = "Personel silindi. Geçmiş log ve mesai kayıtları korundu.";
+            renderPersonnel();
+            renderAttendance();
+        });
+
+        function escapeHtml(value) {
+            const element = document.createElement("div");
+            element.textContent = value;
+            return element.innerHTML;
+        }
+
+        openDashboard();
+        setInterval(function() {
+            if (isAdministrator(currentUser()) &&
+                !document.getElementById("attendance-panel").classList.contains("hidden")) {
+                renderAttendance();
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
